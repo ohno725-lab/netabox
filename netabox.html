@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ネタ帳 — 英検1級エッセイ・カードカタログ</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
   :root {
     --paper: #EFEAE0;
@@ -17,360 +18,119 @@
     --rule: #D8CFBE;
     --shadow: rgba(31, 45, 38, 0.18);
   }
-
   * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    background: var(--paper);
-    background-image:
-      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(31,45,38,0.035) 28px);
-    color: var(--ink);
-    font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
-    min-height: 100vh;
-    padding: 28px 18px 80px;
-  }
-
+  body { margin: 0; background: var(--paper); background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(31,45,38,0.035) 28px); color: var(--ink); font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif; min-height: 100vh; padding: 28px 18px 80px; }
   .wrap { max-width: 920px; margin: 0 auto; }
-
-  /* Header — looks like a catalog drawer label */
-  header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    border-bottom: 3px double var(--ink);
-    padding-bottom: 14px;
-    margin-bottom: 22px;
-  }
+  header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-bottom: 3px double var(--ink); padding-bottom: 14px; margin-bottom: 22px; }
   .title-block { display: flex; flex-direction: column; }
-  .eyebrow {
-    font-family: "Courier New", monospace;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    color: var(--stamp);
-    text-transform: uppercase;
-  }
-  h1 {
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
-    font-size: 28px;
-    margin: 2px 0 0;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-  .count-stamp {
-    font-family: "Courier New", monospace;
-    font-size: 12px;
-    color: var(--ink-soft);
-    border: 1.5px solid var(--ink-soft);
-    border-radius: 2px;
-    padding: 4px 10px;
-    transform: rotate(-1deg);
-    white-space: nowrap;
-  }
-
-  /* Toolbar */
-  .toolbar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-  }
-  button, .file-label {
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    border: none;
-    border-radius: 3px;
-    padding: 9px 16px;
-    cursor: pointer;
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
-    box-shadow: 0 2px 0 rgba(0,0,0,0.15);
-  }
-  button:active, .file-label:active { transform: translateY(1px); box-shadow: none; }
+  .eyebrow { font-family: "Courier New", monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--stamp); text-transform: uppercase; }
+  h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 28px; margin: 2px 0 0; font-weight: 700; }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .count-stamp { font-family: "Courier New", monospace; font-size: 12px; color: var(--ink-soft); border: 1.5px solid var(--ink-soft); border-radius: 2px; padding: 4px 10px; transform: rotate(-1deg); white-space: nowrap; }
+  .sync-status { font-family: "Courier New", monospace; font-size: 11px; color: var(--ink-soft); }
+  .sync-status.ok { color: var(--sage-dark); }
+  .sync-status.err { color: var(--stamp); }
+  .auth-bar { background: var(--card); border: 1.5px solid var(--rule); border-radius: 4px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .auth-bar.hidden { display: none; }
+  .auth-info { font-size: 13px; color: var(--ink-soft); }
+  .auth-email { font-weight: 700; color: var(--ink); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  button { font-family: inherit; font-size: 13px; font-weight: 600; border: none; border-radius: 3px; padding: 9px 16px; cursor: pointer; transition: transform 0.08s ease, box-shadow 0.08s ease; box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+  button:active { transform: translateY(1px); box-shadow: none; }
   .btn-primary { background: var(--stamp); color: #fff; }
   .btn-primary:hover { background: var(--stamp-dark); }
   .btn-secondary { background: var(--sage); color: #fff; }
   .btn-secondary:hover { background: var(--sage-dark); }
   .btn-ghost { background: transparent; color: var(--ink-soft); border: 1.5px solid var(--rule); box-shadow: none; }
   .btn-ghost:hover { border-color: var(--ink-soft); }
-  input[type=file] { display: none; }
-
-  /* Filter rail — tabbed catalog drawers */
-  .rail {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-bottom: 22px;
-  }
-  .tab {
-    font-family: "Courier New", monospace;
-    font-size: 12px;
-    letter-spacing: 0.03em;
-    padding: 7px 13px;
-    background: var(--card);
-    border: 1.5px solid var(--rule);
-    border-bottom: 3px solid var(--rule);
-    border-radius: 3px 3px 0 0;
-    cursor: pointer;
-    color: var(--ink-soft);
-  }
-  .tab.active {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-  }
+  .btn-google { background: #fff; color: #444; border: 1.5px solid var(--rule); box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 8px; }
+  .btn-google:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .g-icon { width: 18px; height: 18px; }
+  .rail { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 22px; }
+  .tab { font-family: "Courier New", monospace; font-size: 12px; letter-spacing: 0.03em; padding: 7px 13px; background: var(--card); border: 1.5px solid var(--rule); border-bottom: 3px solid var(--rule); border-radius: 3px 3px 0 0; cursor: pointer; color: var(--ink-soft); }
+  .tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .tab .tab-count { opacity: 0.65; margin-left: 4px; }
-
-  /* Search */
   .search-row { margin-bottom: 18px; }
-  .search-row input {
-    width: 100%;
-    font-family: inherit;
-    font-size: 14px;
-    padding: 10px 14px;
-    border: 1.5px solid var(--rule);
-    border-radius: 3px;
-    background: var(--card);
-    color: var(--ink);
-  }
+  .search-row input { width: 100%; font-family: inherit; font-size: 14px; padding: 10px 14px; border: 1.5px solid var(--rule); border-radius: 3px; background: var(--card); color: var(--ink); }
   .search-row input:focus { outline: 2px solid var(--sage); }
-
-  /* Card grid */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 16px;
-  }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--rule);
-    border-left: 5px solid var(--stamp);
-    border-radius: 2px;
-    padding: 16px 16px 14px;
-    box-shadow: 0 3px 8px var(--shadow);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-left: 5px solid var(--stamp); border-radius: 2px; padding: 16px 16px 14px; box-shadow: 0 3px 8px var(--shadow); display: flex; flex-direction: column; gap: 10px; }
   .card[data-stance="against"] { border-left-color: var(--sage); }
   .card[data-stance="both"] { border-left-color: var(--ink-soft); }
-
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .code {
-    font-family: "Courier New", monospace;
-    font-size: 11px;
-    color: var(--ink-soft);
-    letter-spacing: 0.05em;
-  }
-  .stance-tag {
-    font-size: 10px;
-    font-family: "Courier New", monospace;
-    padding: 2px 7px;
-    border-radius: 10px;
-    white-space: nowrap;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .code { font-family: "Courier New", monospace; font-size: 11px; color: var(--ink-soft); letter-spacing: 0.05em; }
+  .stance-tag { font-size: 10px; font-family: "Courier New", monospace; padding: 2px 7px; border-radius: 10px; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.04em; }
   .stance-tag[data-s="for"] { background: rgba(201,84,44,0.14); color: var(--stamp-dark); }
   .stance-tag[data-s="against"] { background: rgba(91,122,107,0.16); color: var(--sage-dark); }
   .stance-tag[data-s="both"] { background: rgba(31,45,38,0.08); color: var(--ink-soft); }
-
-  .topic-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink-soft);
-  }
-
-  .neta-text {
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--ink);
-  }
+  .topic-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .neta-text { font-size: 15px; line-height: 1.6; color: var(--ink); }
   .neta-ja { flex-grow: 0; }
-  .neta-en {
-    font-size: 13px;
-    font-style: italic;
-    color: var(--sage-dark);
-    border-top: 1px dotted var(--rule);
-    padding-top: 8px;
-    flex-grow: 1;
-  }
-  .neta-en-empty {
-    color: var(--ink-soft);
-    font-style: normal;
-    opacity: 0.55;
-  }
-
-  .card-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 6px;
-    border-top: 1px dashed var(--rule);
-    padding-top: 8px;
-  }
-  .card-actions button {
-    font-size: 11px;
-    padding: 5px 10px;
-    box-shadow: none;
-  }
+  .neta-en { font-size: 13px; font-style: italic; color: var(--sage-dark); border-top: 1px dotted var(--rule); padding-top: 8px; flex-grow: 1; }
+  .neta-en-empty { color: var(--ink-soft); font-style: normal; opacity: 0.55; }
+  .card-actions { display: flex; justify-content: flex-end; gap: 6px; border-top: 1px dashed var(--rule); padding-top: 8px; }
+  .card-actions button { font-size: 11px; padding: 5px 10px; box-shadow: none; }
   .icon-btn { background: transparent; color: var(--ink-soft); }
   .icon-btn:hover { color: var(--stamp); }
-
-  .empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--ink-soft);
-    font-size: 14px;
-    border: 1.5px dashed var(--rule);
-    border-radius: 4px;
-  }
-
-  /* Modal */
-  .overlay {
-    position: fixed; inset: 0;
-    background: rgba(31,45,38,0.45);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 50;
-  }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--ink-soft); font-size: 14px; border: 1.5px dashed var(--rule); border-radius: 4px; }
+  .overlay { position: fixed; inset: 0; background: rgba(31,45,38,0.45); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
   .overlay.open { display: flex; }
-  .modal {
-    background: var(--card);
-    border-radius: 4px;
-    max-width: 460px;
-    width: 100%;
-    padding: 24px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-    border-top: 5px solid var(--stamp);
-  }
-  .modal h2 {
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
-    font-size: 18px;
-    margin: 0 0 16px;
-  }
+  .modal { background: var(--card); border-radius: 4px; max-width: 460px; width: 100%; padding: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); border-top: 5px solid var(--stamp); }
+  .modal h2 { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 18px; margin: 0 0 16px; }
   .field { margin-bottom: 14px; }
-  .field label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--ink-soft);
-    margin-bottom: 5px;
-  }
-  .field input, .field select, .field textarea {
-    width: 100%;
-    font-family: inherit;
-    font-size: 14px;
-    padding: 9px 11px;
-    border: 1.5px solid var(--rule);
-    border-radius: 3px;
-    background: #fff;
-    color: var(--ink);
-  }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; }
+  .field input, .field select, .field textarea { width: 100%; font-family: inherit; font-size: 14px; padding: 9px 11px; border: 1.5px solid var(--rule); border-radius: 3px; background: #fff; color: var(--ink); }
   .field textarea { resize: vertical; min-height: 64px; }
   .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--sage); }
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 6px;
-  }
-  .new-topic-row { display: flex; gap: 6px; }
-  .new-topic-row input { flex: 1; }
-
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--ink);
-    color: var(--paper);
-    padding: 10px 18px;
-    border-radius: 4px;
-    font-size: 13px;
-    opacity: 0;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    pointer-events: none;
-    z-index: 100;
-  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 4px; font-size: 13px; opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; z-index: 100; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  footer {
-    margin-top: 36px;
-    text-align: center;
-    font-size: 11px;
-    color: var(--ink-soft);
-    font-family: "Courier New", monospace;
-  }
-
-  @media (max-width: 480px) {
-    h1 { font-size: 22px; }
-    .grid { grid-template-columns: 1fr; }
-  }
+  footer { margin-top: 36px; text-align: center; font-size: 11px; color: var(--ink-soft); font-family: "Courier New", monospace; }
+  @media (max-width: 480px) { h1 { font-size: 22px; } .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-
   <header>
     <div class="title-block">
       <span class="eyebrow">Eiken Grade 1 · Essay Idea Catalog</span>
       <h1>ネタ帳</h1>
     </div>
-    <div class="count-stamp" id="countStamp">0 件収録</div>
+    <div class="header-right">
+      <div class="count-stamp" id="countStamp">0 件収録</div>
+      <div class="sync-status" id="syncStatus"></div>
+    </div>
   </header>
-
+  <div class="auth-bar" id="authBar">
+    <div class="auth-info">Googleアカウントでログインすると、データがどのデバイスでも同期されます。</div>
+    <button class="btn-google" id="loginBtn">
+      <svg class="g-icon" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 33.6 29.3 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 6 1.1 8.2 3l5.7-5.7C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c11 0 20-8 20-21 0-1.3-.2-2.7-.4-4z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.5 15.1 18.9 12 24 12c3.1 0 6 1.1 8.2 3l5.7-5.7C34.6 5.1 29.6 3 24 3 16.3 3 9.7 7.9 6.3 14.7z"/><path fill="#4CAF50" d="M24 45c5.5 0 10.4-2 14.1-5.2l-6.5-5.5C29.5 36 26.9 37 24 37c-5.2 0-9.6-3.5-11.2-8.3l-6.6 5.1C9.6 40.9 16.3 45 24 45z"/><path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.3-2.3 4.3-4.3 5.8l6.5 5.5C41.3 36.2 44 30.5 44 24c0-1.3-.2-2.7-.4-4z"/></svg>
+      Googleでログイン
+    </button>
+  </div>
+  <div class="auth-bar hidden" id="loggedInBar">
+    <div class="auth-info">ログイン中: <span class="auth-email" id="authEmail"></span></div>
+    <button class="btn-ghost" id="logoutBtn">ログアウト</button>
+  </div>
   <div class="toolbar">
     <button class="btn-primary" id="addBtn">＋ ネタを追加</button>
     <button class="btn-secondary" id="addTopicBtn">＋ トピックを追加</button>
     <button class="btn-ghost" id="pasteImportBtn">JSONを貼り付けて読み込む</button>
     <button class="btn-ghost" id="exportBtn">JSONを書き出す</button>
   </div>
-
-  <div class="search-row">
-    <input type="text" id="searchInput" placeholder="ネタを検索（日本語・英語どちらでも）…">
-  </div>
-
+  <div class="search-row"><input type="text" id="searchInput" placeholder="ネタを検索（日本語・英語どちらでも）…"></div>
   <div class="rail" id="topicRail"></div>
-
   <div class="grid" id="cardGrid"></div>
-
 </div>
-
-<!-- Add/Edit Neta Modal -->
 <div class="overlay" id="netaOverlay">
   <div class="modal">
     <h2 id="netaModalTitle">ネタを追加</h2>
-    <div class="field">
-      <label for="netaTopicSelect">トピック</label>
-      <select id="netaTopicSelect"></select>
+    <div class="field"><label for="netaTopicSelect">トピック</label><select id="netaTopicSelect"></select></div>
+    <div class="field"><label for="netaStanceSelect">立場</label>
+      <select id="netaStanceSelect"><option value="for">賛成向き</option><option value="against">反対向き</option><option value="both">両方使える</option></select>
     </div>
-    <div class="field">
-      <label for="netaStanceSelect">立場</label>
-      <select id="netaStanceSelect">
-        <option value="for">賛成向き</option>
-        <option value="against">反対向き</option>
-        <option value="both">両方使える</option>
-      </select>
-    </div>
-    <div class="field">
-      <label for="netaTextInput">ネタ（日本語・簡潔に1文で）</label>
-      <textarea id="netaTextInput" placeholder="例：2050年までに世界人口は100億人に達すると予測されている"></textarea>
-    </div>
-    <div class="field">
-      <label for="netaTextEnInput">ネタ（英語・簡潔に1文で）</label>
-      <textarea id="netaTextEnInput" placeholder="例：The world population is projected to reach 10 billion by 2050."></textarea>
-    </div>
+    <div class="field"><label for="netaTextInput">ネタ（日本語・簡潔に1文で）</label><textarea id="netaTextInput"></textarea></div>
+    <div class="field"><label for="netaTextEnInput">ネタ（英語・簡潔に1文で）</label><textarea id="netaTextEnInput"></textarea></div>
     <input type="hidden" id="netaEditId">
     <div class="modal-actions">
       <button class="btn-ghost" id="netaCancelBtn">キャンセル</button>
@@ -378,48 +138,29 @@
     </div>
   </div>
 </div>
-
-<!-- Add Topic Modal -->
 <div class="overlay" id="topicOverlay">
   <div class="modal">
     <h2>トピックを追加</h2>
-    <div class="field">
-      <label for="topicCategorySelect">カテゴリ</label>
+    <div class="field"><label for="topicCategorySelect">カテゴリ</label>
       <select id="topicCategorySelect">
-        <option value="POL">政治・統治 (POL)</option>
-        <option value="ECON">経済 (ECON)</option>
-        <option value="ENV">環境 (ENV)</option>
-        <option value="TECH">テクノロジー (TECH)</option>
-        <option value="EDU">教育 (EDU)</option>
-        <option value="SOC">社会・ライフスタイル (SOC)</option>
+        <option value="POL">政治・統治 (POL)</option><option value="ECON">経済 (ECON)</option>
+        <option value="ENV">環境 (ENV)</option><option value="TECH">テクノロジー (TECH)</option>
+        <option value="EDU">教育 (EDU)</option><option value="SOC">社会・ライフスタイル (SOC)</option>
       </select>
     </div>
-    <div class="field">
-      <label for="topicNameInput">トピック名</label>
-      <input type="text" id="topicNameInput" placeholder="例：電子投票の導入">
-    </div>
+    <div class="field"><label for="topicNameInput">トピック名</label><input type="text" id="topicNameInput"></div>
     <div class="modal-actions">
       <button class="btn-ghost" id="topicCancelBtn">キャンセル</button>
       <button class="btn-primary" id="topicSaveBtn">保存</button>
     </div>
   </div>
 </div>
-
-<!-- Paste JSON Import Modal -->
 <div class="overlay" id="pasteOverlay">
-  <div class="modal" style="max-width: 560px;">
+  <div class="modal" style="max-width:560px;">
     <h2>JSONを貼り付けて読み込む</h2>
     <div class="field">
-      <label for="pasteJsonInput">ClaudeなどAIに作ってもらったJSONをここに貼り付けてください</label>
-      <textarea id="pasteJsonInput" style="min-height: 220px; font-family: 'Courier New', monospace; font-size: 12.5px;" placeholder='[
-  {
-    "topic": "気候変動対策",
-    "category": "ENV",
-    "stance": "for",
-    "text": "再生可能エネルギーのコストは過去10年で大幅に下落している",
-    "textEn": "The cost of renewable energy has dropped significantly over the past decade."
-  }
-]'></textarea>
+      <label for="pasteJsonInput">JSONをここに貼り付けてください</label>
+      <textarea id="pasteJsonInput" style="min-height:220px;font-family:'Courier New',monospace;font-size:12.5px;"></textarea>
     </div>
     <div class="modal-actions">
       <button class="btn-ghost" id="pasteCancelBtn">キャンセル</button>
@@ -427,366 +168,144 @@
     </div>
   </div>
 </div>
-
 <div class="toast" id="toast"></div>
-
-<footer>local storage · 端末内に保存されます · JSONで書き出してバックアップ推奨</footer>
-
+<footer>Google Driveにデータを保存 · どのデバイスからでも同期されます</footer>
 <script>
-const STORAGE_KEY = 'eiken_netabox_v1';
-const CATEGORY_LABELS = {
-  POL: '政治・統治', ECON: '経済', ENV: '環境',
-  TECH: 'テクノロジー', EDU: '教育', SOC: '社会・ライフスタイル'
-};
-const STANCE_LABEL = { for: '賛成向き', against: '反対向き', both: '両方' };
-
-let state = loadState();
-let activeTopicId = 'all';
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) { console.error('load failed', e); }
-  return seedState();
+const CLIENT_ID='208829964300-d3p1aqm1i660l25qnarab424hdbucurr.apps.googleusercontent.com';
+const SCOPES='https://www.googleapis.com/auth/drive.appdata';
+const FILE_NAME='netabox_data.json';
+const CATEGORY_LABELS={POL:'政治・統治',ECON:'経済',ENV:'環境',TECH:'テクノロジー',EDU:'教育',SOC:'社会・ライフスタイル'};
+const STANCE_LABEL={for:'賛成向き',against:'反対向き',both:'両方'};
+let state=seedState(),activeTopicId='all',accessToken=null,driveFileId=null,saveTimer=null,userEmail='';
+function seedState(){
+  return{topics:[{id:'t1',category:'ECON',name:'アウトソーシング'},{id:'t2',category:'POL',name:'電子投票の導入'},{id:'t3',category:'TECH',name:'遺伝子工学'},{id:'t4',category:'ENV',name:'気候変動対策'},{id:'t5',category:'SOC',name:'長寿・高齢化社会'}],
+  netas:[{id:'n1',topicId:'t1',stance:'for',text:'発展途上国へのアウトソーシングは現地に新たな雇用機会を生み出す',textEn:'Outsourcing to developing countries creates new job opportunities locally.'},{id:'n2',topicId:'t1',stance:'against',text:'自国の労働者が職を失い、産業の空洞化につながるおそれがある',textEn:'It risks domestic job losses and the hollowing-out of local industries.'},{id:'n3',topicId:'t2',stance:'for',text:'エストニアは電子政府・電子投票の先進国として知られている',textEn:'Estonia is widely known as a pioneer in e-government and e-voting.'},{id:'n4',topicId:'t2',stance:'against',text:'サイバー攻撃やなりすまし投票のリスクが常に懸念される',textEn:'The risk of cyberattacks and voter impersonation remains a constant concern.'},{id:'n5',topicId:'t4',stance:'both',text:'2015年のパリ協定以降、各国が排出削減目標を設定している',textEn:'Since the 2015 Paris Agreement, countries have set emission reduction targets.'},{id:'n6',topicId:'t5',stance:'for',text:'日本や韓国は世界でも高齢化が最も速く進む国として知られる',textEn:'Japan and South Korea are known for having some of the fastest-aging populations in the world.'}]};
 }
-
-function seedState() {
-  const topics = [
-    { id: 't1', category: 'ECON', name: 'アウトソーシング' },
-    { id: 't2', category: 'POL',  name: '電子投票の導入' },
-    { id: 't3', category: 'TECH', name: '遺伝子工学' },
-    { id: 't4', category: 'ENV',  name: '気候変動対策' },
-    { id: 't5', category: 'SOC',  name: '長寿・高齢化社会' }
-  ];
-  const netas = [
-    { id: 'n1', topicId: 't1', stance: 'for', text: '発展途上国へのアウトソーシングは現地に新たな雇用機会を生み出す', textEn: 'Outsourcing to developing countries creates new job opportunities locally.' },
-    { id: 'n2', topicId: 't1', stance: 'against', text: '自国の労働者が職を失い、産業の空洞化につながるおそれがある', textEn: 'It risks domestic job losses and the hollowing-out of local industries.' },
-    { id: 'n3', topicId: 't2', stance: 'for', text: 'エストニアは電子政府・電子投票の先進国として知られている', textEn: 'Estonia is widely known as a pioneer in e-government and e-voting.' },
-    { id: 'n4', topicId: 't2', stance: 'against', text: 'サイバー攻撃やなりすまし投票のリスクが常に懸念される', textEn: 'The risk of cyberattacks and voter impersonation remains a constant concern.' },
-    { id: 'n5', topicId: 't4', stance: 'both', text: '2015年のパリ協定以降、各国が排出削減目標を設定している', textEn: 'Since the 2015 Paris Agreement, countries have set emission reduction targets.' },
-    { id: 'n6', topicId: 't5', stance: 'for', text: '日本や韓国は世界でも高齢化が最も速く進む国として知られる', textEn: 'Japan and South Korea are known for having some of the fastest-aging populations in the world.' }
-  ];
-  return { topics, netas, nextTopicNum: { POL: 2, ECON: 2, ENV: 1, TECH: 1, EDU: 1, SOC: 1 } };
+function initGoogle(){google.accounts.id.initialize({client_id:CLIENT_ID,callback:handleCredentialResponse,auto_select:false});}
+function handleCredentialResponse(response){
+  const payload=JSON.parse(atob(response.credential.split('.')[1]));
+  userEmail=payload.email;
+  const tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,callback:async(tokenResponse)=>{
+    if(tokenResponse.error){showToast('ログインに失敗しました');return;}
+    accessToken=tokenResponse.access_token;showLoggedIn();await loadFromDrive();
+  }});
+  tokenClient.requestAccessToken({prompt:''});
 }
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function login(){
+  const tokenClient=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,callback:async(tokenResponse)=>{
+    if(tokenResponse.error){showToast('ログインに失敗しました');return;}
+    accessToken=tokenResponse.access_token;
+    try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+accessToken}});const info=await r.json();userEmail=info.email;}catch(e){}
+    showLoggedIn();await loadFromDrive();
+  }});
+  tokenClient.requestAccessToken({prompt:'consent'});
 }
-
-function topicCode(topic) {
-  // Derive a stable display code like ECON-01 based on order within category
-  const sameCategory = state.topics.filter(t => t.category === topic.category);
-  const idx = sameCategory.findIndex(t => t.id === topic.id) + 1;
-  return `${topic.category}-${String(idx).padStart(2, '0')}`;
+function logout(){google.accounts.oauth2.revoke(accessToken,()=>{});accessToken=null;driveFileId=null;userEmail='';document.getElementById('authBar').classList.remove('hidden');document.getElementById('loggedInBar').classList.add('hidden');setSyncStatus('','');showToast('ログアウトしました');}
+function showLoggedIn(){document.getElementById('authBar').classList.add('hidden');document.getElementById('loggedInBar').classList.remove('hidden');document.getElementById('authEmail').textContent=userEmail;}
+async function findOrCreateFile(){
+  const searchRes=await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='${FILE_NAME}'&fields=files(id,name)`,{headers:{Authorization:'Bearer '+accessToken}});
+  const searchData=await searchRes.json();
+  if(searchData.files&&searchData.files.length>0)return searchData.files[0].id;
+  const createRes=await fetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({name:FILE_NAME,parents:['appDataFolder']})});
+  const createData=await createRes.json();return createData.id;
 }
-
-function render() {
-  renderRail();
-  renderGrid();
-  renderTopicSelect();
-  updateCountStamp();
+async function loadFromDrive(){
+  setSyncStatus('同期中…','');
+  try{
+    driveFileId=await findOrCreateFile();
+    const res=await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,{headers:{Authorization:'Bearer '+accessToken}});
+    if(res.ok){const text=await res.text();if(text&&text.trim().startsWith('{')){const data=JSON.parse(text);if(data.topics&&data.netas)state=data;}}
+    setSyncStatus('✓ 同期済み','ok');render();
+  }catch(e){setSyncStatus('同期エラー','err');render();}
 }
-
-function updateCountStamp() {
-  document.getElementById('countStamp').textContent = `${state.netas.length} 件収録`;
+async function saveToDrive(){
+  if(!accessToken||!driveFileId){localStorage.setItem('eiken_netabox_v1',JSON.stringify(state));return;}
+  setSyncStatus('保存中…','');
+  try{await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,{method:'PATCH',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify(state)});setSyncStatus('✓ 同期済み','ok');}
+  catch(e){setSyncStatus('保存エラー','err');showToast('Driveへの保存に失敗しました');}
 }
-
-function renderRail() {
-  const rail = document.getElementById('topicRail');
-  rail.innerHTML = '';
-
-  const allTab = document.createElement('div');
-  allTab.className = 'tab' + (activeTopicId === 'all' ? ' active' : '');
-  allTab.innerHTML = `すべて <span class="tab-count">${state.netas.length}</span>`;
-  allTab.onclick = () => { activeTopicId = 'all'; render(); };
-  rail.appendChild(allTab);
-
-  // Group by category for ordering
-  const byCategory = {};
-  state.topics.forEach(t => {
-    byCategory[t.category] = byCategory[t.category] || [];
-    byCategory[t.category].push(t);
-  });
-
-  Object.keys(CATEGORY_LABELS).forEach(cat => {
-    (byCategory[cat] || []).forEach(topic => {
-      const count = state.netas.filter(n => n.topicId === topic.id).length;
-      const tab = document.createElement('div');
-      tab.className = 'tab' + (activeTopicId === topic.id ? ' active' : '');
-      tab.title = CATEGORY_LABELS[cat];
-      tab.innerHTML = `${topic.name} <span class="tab-count">${count}</span>`;
-      tab.onclick = () => { activeTopicId = topic.id; render(); };
-      rail.appendChild(tab);
-    });
-  });
+function saveState(){localStorage.setItem('eiken_netabox_v1',JSON.stringify(state));clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveToDrive(),800);}
+function setSyncStatus(msg,cls){const el=document.getElementById('syncStatus');el.textContent=msg;el.className='sync-status'+(cls?' '+cls:'');}
+function topicCode(topic){const s=state.topics.filter(t=>t.category===topic.category);const idx=s.findIndex(t=>t.id===topic.id)+1;return`${topic.category}-${String(idx).padStart(2,'0')}`;}
+function render(){renderRail();renderGrid();renderTopicSelect();updateCountStamp();}
+function updateCountStamp(){document.getElementById('countStamp').textContent=`${state.netas.length} 件収録`;}
+function renderRail(){
+  const rail=document.getElementById('topicRail');rail.innerHTML='';
+  const allTab=document.createElement('div');allTab.className='tab'+(activeTopicId==='all'?' active':'');
+  allTab.innerHTML=`すべて <span class="tab-count">${state.netas.length}</span>`;allTab.onclick=()=>{activeTopicId='all';render();};rail.appendChild(allTab);
+  Object.keys(CATEGORY_LABELS).forEach(cat=>{state.topics.filter(t=>t.category===cat).forEach(topic=>{
+    const count=state.netas.filter(n=>n.topicId===topic.id).length;const tab=document.createElement('div');
+    tab.className='tab'+(activeTopicId===topic.id?' active':'');tab.title=CATEGORY_LABELS[cat];
+    tab.innerHTML=`${topic.name} <span class="tab-count">${count}</span>`;tab.onclick=()=>{activeTopicId=topic.id;render();};rail.appendChild(tab);
+  });});
 }
-
-function renderGrid() {
-  const grid = document.getElementById('cardGrid');
-  const query = document.getElementById('searchInput').value.trim().toLowerCase();
-
-  let netas = state.netas;
-  if (activeTopicId !== 'all') {
-    netas = netas.filter(n => n.topicId === activeTopicId);
-  }
-  if (query) {
-    netas = netas.filter(n =>
-      n.text.toLowerCase().includes(query) ||
-      (n.textEn && n.textEn.toLowerCase().includes(query))
-    );
-  }
-
-  grid.innerHTML = '';
-
-  if (netas.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-state';
-    empty.style.gridColumn = '1 / -1';
-    empty.textContent = query
-      ? '該当するネタが見つかりません。'
-      : 'ここにはまだネタがありません。「＋ ネタを追加」で書き加えましょう。';
-    grid.appendChild(empty);
-    return;
-  }
-
-  // newest first
-  [...netas].reverse().forEach(neta => {
-    const topic = state.topics.find(t => t.id === neta.topicId);
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.dataset.stance = neta.stance;
-
-    card.innerHTML = `
-      <div class="card-top">
-        <span class="code">${topic ? topicCode(topic) : '???'}</span>
-        <span class="stance-tag" data-s="${neta.stance}">${STANCE_LABEL[neta.stance]}</span>
-      </div>
-      <div class="topic-label">${topic ? topic.name : '（不明なトピック）'}</div>
-      <div class="neta-text neta-ja"></div>
-      <div class="neta-text neta-en"></div>
-      <div class="card-actions">
-        <button class="icon-btn" data-action="edit" data-id="${neta.id}">編集</button>
-        <button class="icon-btn" data-action="delete" data-id="${neta.id}">削除</button>
-      </div>
-    `;
-    card.querySelector('.neta-ja').textContent = neta.text;
-    const enEl = card.querySelector('.neta-en');
-    if (neta.textEn) {
-      enEl.textContent = neta.textEn;
-    } else {
-      enEl.textContent = '（英訳未登録）';
-      enEl.classList.add('neta-en-empty');
-    }
+function renderGrid(){
+  const grid=document.getElementById('cardGrid');const query=document.getElementById('searchInput').value.trim().toLowerCase();
+  let netas=state.netas;if(activeTopicId!=='all')netas=netas.filter(n=>n.topicId===activeTopicId);
+  if(query)netas=netas.filter(n=>n.text.toLowerCase().includes(query)||(n.textEn&&n.textEn.toLowerCase().includes(query)));
+  grid.innerHTML='';
+  if(netas.length===0){const empty=document.createElement('div');empty.className='empty-state';empty.style.gridColumn='1 / -1';empty.textContent=query?'該当するネタが見つかりません。':'ここにはまだネタがありません。';grid.appendChild(empty);return;}
+  [...netas].reverse().forEach(neta=>{
+    const topic=state.topics.find(t=>t.id===neta.topicId);const card=document.createElement('div');card.className='card';card.dataset.stance=neta.stance;
+    card.innerHTML=`<div class="card-top"><span class="code">${topic?topicCode(topic):'???'}</span><span class="stance-tag" data-s="${neta.stance}">${STANCE_LABEL[neta.stance]}</span></div><div class="topic-label">${topic?topic.name:'（不明）'}</div><div class="neta-text neta-ja"></div><div class="neta-text neta-en"></div><div class="card-actions"><button class="icon-btn" data-action="edit" data-id="${neta.id}">編集</button><button class="icon-btn" data-action="delete" data-id="${neta.id}">削除</button></div>`;
+    card.querySelector('.neta-ja').textContent=neta.text;const enEl=card.querySelector('.neta-en');
+    if(neta.textEn){enEl.textContent=neta.textEn;}else{enEl.textContent='（英訳未登録）';enEl.classList.add('neta-en-empty');}
     grid.appendChild(card);
   });
-
-  grid.querySelectorAll('[data-action="edit"]').forEach(btn => {
-    btn.onclick = () => openNetaModal(btn.dataset.id);
-  });
-  grid.querySelectorAll('[data-action="delete"]').forEach(btn => {
-    btn.onclick = () => deleteNeta(btn.dataset.id);
-  });
+  grid.querySelectorAll('[data-action="edit"]').forEach(btn=>btn.onclick=()=>openNetaModal(btn.dataset.id));
+  grid.querySelectorAll('[data-action="delete"]').forEach(btn=>btn.onclick=()=>deleteNeta(btn.dataset.id));
 }
-
-function renderTopicSelect() {
-  const select = document.getElementById('netaTopicSelect');
-  select.innerHTML = '';
-  Object.keys(CATEGORY_LABELS).forEach(cat => {
-    const topicsInCat = state.topics.filter(t => t.category === cat);
-    if (topicsInCat.length === 0) return;
-    const group = document.createElement('optgroup');
-    group.label = CATEGORY_LABELS[cat];
-    topicsInCat.forEach(t => {
-      const opt = document.createElement('option');
-      opt.value = t.id;
-      opt.textContent = t.name;
-      group.appendChild(opt);
-    });
-    select.appendChild(group);
-  });
+function renderTopicSelect(){
+  const select=document.getElementById('netaTopicSelect');select.innerHTML='';
+  Object.keys(CATEGORY_LABELS).forEach(cat=>{const topicsInCat=state.topics.filter(t=>t.category===cat);if(topicsInCat.length===0)return;const group=document.createElement('optgroup');group.label=CATEGORY_LABELS[cat];topicsInCat.forEach(t=>{const opt=document.createElement('option');opt.value=t.id;opt.textContent=t.name;group.appendChild(opt);});select.appendChild(group);});
 }
-
-function deleteNeta(id) {
-  if (!confirm('このネタを削除しますか？')) return;
-  state.netas = state.netas.filter(n => n.id !== id);
-  saveState();
-  render();
-  showToast('削除しました');
+function deleteNeta(id){if(!confirm('このネタを削除しますか？'))return;state.netas=state.netas.filter(n=>n.id!==id);saveState();render();showToast('削除しました');}
+function openNetaModal(editId){
+  document.getElementById('netaEditId').value=editId||'';document.getElementById('netaModalTitle').textContent=editId?'ネタを編集':'ネタを追加';
+  if(editId){const neta=state.netas.find(n=>n.id===editId);document.getElementById('netaTopicSelect').value=neta.topicId;document.getElementById('netaStanceSelect').value=neta.stance;document.getElementById('netaTextInput').value=neta.text;document.getElementById('netaTextEnInput').value=neta.textEn||'';}
+  else{document.getElementById('netaTextInput').value='';document.getElementById('netaTextEnInput').value='';document.getElementById('netaStanceSelect').value='for';if(activeTopicId!=='all')document.getElementById('netaTopicSelect').value=activeTopicId;}
+  document.getElementById('netaOverlay').classList.add('open');document.getElementById('netaTextInput').focus();
 }
-
-function openNetaModal(editId) {
-  document.getElementById('netaEditId').value = editId || '';
-  document.getElementById('netaModalTitle').textContent = editId ? 'ネタを編集' : 'ネタを追加';
-
-  if (editId) {
-    const neta = state.netas.find(n => n.id === editId);
-    document.getElementById('netaTopicSelect').value = neta.topicId;
-    document.getElementById('netaStanceSelect').value = neta.stance;
-    document.getElementById('netaTextInput').value = neta.text;
-    document.getElementById('netaTextEnInput').value = neta.textEn || '';
-  } else {
-    document.getElementById('netaTextInput').value = '';
-    document.getElementById('netaTextEnInput').value = '';
-    document.getElementById('netaStanceSelect').value = 'for';
-    if (activeTopicId !== 'all') {
-      document.getElementById('netaTopicSelect').value = activeTopicId;
-    }
-  }
-  document.getElementById('netaOverlay').classList.add('open');
-  document.getElementById('netaTextInput').focus();
+function closeNetaModal(){document.getElementById('netaOverlay').classList.remove('open');}
+function saveNeta(){
+  const editId=document.getElementById('netaEditId').value,topicId=document.getElementById('netaTopicSelect').value,stance=document.getElementById('netaStanceSelect').value,text=document.getElementById('netaTextInput').value.trim(),textEn=document.getElementById('netaTextEnInput').value.trim();
+  if(!text){showToast('ネタの本文を入力してください');return;}if(!topicId){showToast('先にトピックを追加してください');return;}
+  if(editId){const neta=state.netas.find(n=>n.id===editId);neta.topicId=topicId;neta.stance=stance;neta.text=text;neta.textEn=textEn;showToast('更新しました');}
+  else{state.netas.push({id:'n'+Date.now(),topicId,stance,text,textEn});showToast('追加しました');}
+  saveState();closeNetaModal();render();
 }
-
-function closeNetaModal() {
-  document.getElementById('netaOverlay').classList.remove('open');
+function openTopicModal(){document.getElementById('topicNameInput').value='';document.getElementById('topicOverlay').classList.add('open');document.getElementById('topicNameInput').focus();}
+function closeTopicModal(){document.getElementById('topicOverlay').classList.remove('open');}
+function saveTopic(){const category=document.getElementById('topicCategorySelect').value,name=document.getElementById('topicNameInput').value.trim();if(!name){showToast('トピック名を入力してください');return;}state.topics.push({id:'t'+Date.now(),category,name});saveState();closeTopicModal();render();showToast('トピックを追加しました');}
+function showToast(msg){const toast=document.getElementById('toast');toast.textContent=msg;toast.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>toast.classList.remove('show'),1800);}
+function exportJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`netabox_${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('JSONを書き出しました');}
+function importJSONText(jsonText){
+  try{const data=JSON.parse(jsonText);
+    if(Array.isArray(data)){let added=0;data.forEach(item=>{if(!item.text)return;let topic=state.topics.find(t=>t.name===item.topic);if(!topic){topic={id:'t'+Date.now()+Math.random().toString(16).slice(2),category:item.category||'SOC',name:item.topic||'未分類'};state.topics.push(topic);}state.netas.push({id:'n'+Date.now()+Math.random().toString(16).slice(2),topicId:topic.id,stance:item.stance||'both',text:item.text,textEn:item.textEn||''});added++;});saveState();render();showToast(`${added}件のネタを読み込みました`);return true;}
+    else if(data.topics&&data.netas){state=data;saveState();render();showToast('ネタ帳を読み込みました');return true;}
+    else{showToast('JSON形式が認識できませんでした');return false;}
+  }catch(e){showToast('JSONの読み込みに失敗しました');return false;}
 }
-
-function saveNeta() {
-  const editId = document.getElementById('netaEditId').value;
-  const topicId = document.getElementById('netaTopicSelect').value;
-  const stance = document.getElementById('netaStanceSelect').value;
-  const text = document.getElementById('netaTextInput').value.trim();
-  const textEn = document.getElementById('netaTextEnInput').value.trim();
-
-  if (!text) { showToast('ネタの本文を入力してください'); return; }
-  if (!topicId) { showToast('先にトピックを追加してください'); return; }
-
-  if (editId) {
-    const neta = state.netas.find(n => n.id === editId);
-    neta.topicId = topicId; neta.stance = stance; neta.text = text; neta.textEn = textEn;
-    showToast('更新しました');
-  } else {
-    state.netas.push({ id: 'n' + Date.now(), topicId, stance, text, textEn });
-    showToast('追加しました');
-  }
-  saveState();
-  closeNetaModal();
-  render();
-}
-
-function openTopicModal() {
-  document.getElementById('topicNameInput').value = '';
-  document.getElementById('topicOverlay').classList.add('open');
-  document.getElementById('topicNameInput').focus();
-}
-function closeTopicModal() {
-  document.getElementById('topicOverlay').classList.remove('open');
-}
-function saveTopic() {
-  const category = document.getElementById('topicCategorySelect').value;
-  const name = document.getElementById('topicNameInput').value.trim();
-  if (!name) { showToast('トピック名を入力してください'); return; }
-  state.topics.push({ id: 't' + Date.now(), category, name });
-  saveState();
-  closeTopicModal();
-  render();
-  showToast('トピックを追加しました');
-}
-
-function showToast(msg) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.classList.add('show');
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
-}
-
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `netabox_${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  showToast('JSONを書き出しました');
-}
-
-function importJSONText(jsonText) {
-  try {
-    const data = JSON.parse(jsonText);
-
-    // Support two shapes:
-    // 1) Full state export: { topics: [...], netas: [...] }
-    // 2) Bulk neta-only import: [{ topic: "...", category: "ECON", stance: "for", text: "..." }, ...]
-    if (Array.isArray(data)) {
-      let added = 0;
-      data.forEach(item => {
-        if (!item.text) return;
-        let topic = state.topics.find(t => t.name === item.topic);
-        if (!topic) {
-          topic = { id: 't' + Date.now() + Math.random().toString(16).slice(2), category: item.category || 'SOC', name: item.topic || '未分類' };
-          state.topics.push(topic);
-        }
-        state.netas.push({
-          id: 'n' + Date.now() + Math.random().toString(16).slice(2),
-          topicId: topic.id,
-          stance: item.stance || 'both',
-          text: item.text,
-          textEn: item.textEn || ''
-        });
-        added++;
-      });
-      saveState();
-      render();
-      showToast(`${added}件のネタを読み込みました`);
-      return true;
-    } else if (data.topics && data.netas) {
-      state = data;
-      saveState();
-      render();
-      showToast('ネタ帳を読み込みました');
-      return true;
-    } else {
-      showToast('JSON形式が認識できませんでした');
-      return false;
-    }
-  } catch (err) {
-    console.error(err);
-    showToast('JSONの読み込みに失敗しました（形式を確認してください）');
-    return false;
-  }
-}
-
-function openPasteModal() {
-  document.getElementById('pasteJsonInput').value = '';
-  document.getElementById('pasteOverlay').classList.add('open');
-  document.getElementById('pasteJsonInput').focus();
-}
-function closePasteModal() {
-  document.getElementById('pasteOverlay').classList.remove('open');
-}
-function confirmPasteImport() {
-  const text = document.getElementById('pasteJsonInput').value.trim();
-  if (!text) { showToast('JSONを貼り付けてください'); return; }
-  const ok = importJSONText(text);
-  if (ok) closePasteModal();
-}
-
-// Event wiring
-document.getElementById('addBtn').onclick = () => openNetaModal(null);
-document.getElementById('addTopicBtn').onclick = openTopicModal;
-document.getElementById('netaCancelBtn').onclick = closeNetaModal;
-document.getElementById('netaSaveBtn').onclick = saveNeta;
-document.getElementById('topicCancelBtn').onclick = closeTopicModal;
-document.getElementById('topicSaveBtn').onclick = saveTopic;
-document.getElementById('exportBtn').onclick = exportJSON;
-document.getElementById('pasteImportBtn').onclick = openPasteModal;
-document.getElementById('pasteCancelBtn').onclick = closePasteModal;
-document.getElementById('pasteImportConfirmBtn').onclick = confirmPasteImport;
-document.getElementById('searchInput').oninput = renderGrid;
-
-document.querySelectorAll('.overlay').forEach(ov => {
-  ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    document.querySelectorAll('.overlay.open').forEach(ov => ov.classList.remove('open'));
-  }
-});
-
+function openPasteModal(){document.getElementById('pasteJsonInput').value='';document.getElementById('pasteOverlay').classList.add('open');document.getElementById('pasteJsonInput').focus();}
+function closePasteModal(){document.getElementById('pasteOverlay').classList.remove('open');}
+function confirmPasteImport(){const text=document.getElementById('pasteJsonInput').value.trim();if(!text){showToast('JSONを貼り付けてください');return;}const ok=importJSONText(text);if(ok)closePasteModal();}
+document.getElementById('loginBtn').onclick=login;
+document.getElementById('logoutBtn').onclick=logout;
+document.getElementById('addBtn').onclick=()=>openNetaModal(null);
+document.getElementById('addTopicBtn').onclick=openTopicModal;
+document.getElementById('netaCancelBtn').onclick=closeNetaModal;
+document.getElementById('netaSaveBtn').onclick=saveNeta;
+document.getElementById('topicCancelBtn').onclick=closeTopicModal;
+document.getElementById('topicSaveBtn').onclick=saveTopic;
+document.getElementById('exportBtn').onclick=exportJSON;
+document.getElementById('pasteImportBtn').onclick=openPasteModal;
+document.getElementById('pasteCancelBtn').onclick=closePasteModal;
+document.getElementById('pasteImportConfirmBtn').onclick=confirmPasteImport;
+document.getElementById('searchInput').oninput=renderGrid;
+document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.open').forEach(ov=>ov.classList.remove('open'));});
+try{const raw=localStorage.getItem('eiken_netabox_v1');if(raw){const d=JSON.parse(raw);if(d.topics&&d.netas)state=d;}}catch(e){}
+window.addEventListener('load',()=>{if(typeof google!=='undefined')initGoogle();});
 render();
 </script>
 </body>
