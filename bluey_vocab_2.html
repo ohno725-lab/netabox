@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bluey Vocab Cards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; }
+
+  header { background: #fff; border-bottom: 1px solid #e8e6e0; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 32px; height: 32px; background: #4a90d9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; }
+  .logo h1 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo span { font-size: 13px; color: #888; margin-left: 4px; font-weight: 400; }
+
+  .stats { display: flex; gap: 16px; }
+  .stat { text-align: center; }
+  .stat-num { font-size: 18px; font-weight: 600; }
+  .stat-label { font-size: 11px; color: #999; margin-top: 1px; }
+  .stat-num.learned { color: #2ea86e; }
+  .stat-num.reviewing { color: #e8a020; }
+  .stat-num.new { color: #4a90d9; }
+
+  .toolbar { padding: 16px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #ddd; background: #fff; font-size: 13px; cursor: pointer; transition: all 0.15s; color: #444; }
+  .filter-btn:hover { border-color: #aaa; }
+  .filter-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .filter-btn.f-learned.active { background: #2ea86e; border-color: #2ea86e; }
+  .filter-btn.f-reviewing.active { background: #e8a020; border-color: #e8a020; }
+  .filter-btn.f-new.active { background: #4a90d9; border-color: #4a90d9; }
+
+  .search { padding: 6px 12px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-size: 13px; width: 200px; outline: none; }
+  .search:focus { border-color: #4a90d9; }
+  .ml-auto { margin-left: auto; }
+
+  .cards { padding: 0 24px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+
+  .card { background: #fff; border-radius: 12px; border: 1px solid #e8e6e0; padding: 16px; position: relative; transition: box-shadow 0.15s; }
+  .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .cat-badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+  .cat-接客 { background: #e8f4fd; color: #1a6fa8; }
+  .cat-日常 { background: #f0eeff; color: #5b4ab7; }
+  .cat-リアクション { background: #fff3e0; color: #a05c00; }
+
+  .delete-btn { width: 22px; height: 22px; border-radius: 50%; border: none; background: none; color: #ccc; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; }
+  .delete-btn:hover { background: #fee; color: #e00; }
+
+  .phrase { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 3px; font-family: 'Menlo', 'Consolas', monospace; }
+  .meaning { font-size: 13px; color: #666; margin-bottom: 10px; }
+  .example { font-size: 12px; color: #555; background: #f8f7f4; border-radius: 6px; padding: 8px 10px; font-style: italic; line-height: 1.6; margin-bottom: 12px; }
+  .ep-tag { font-size: 11px; color: #bbb; margin-bottom: 10px; }
+
+  .status-row { display: flex; gap: 6px; }
+  .status-btn { flex: 1; padding: 5px 4px; border-radius: 6px; border: 1px solid #e0e0e0; background: #fafafa; font-size: 11px; cursor: pointer; transition: all 0.15s; color: #888; text-align: center; }
+  .status-btn:hover { border-color: #bbb; color: #555; }
+  .status-btn.active-new { background: #e8f2ff; border-color: #4a90d9; color: #1a5fa8; font-weight: 600; }
+  .status-btn.active-reviewing { background: #fff8e8; border-color: #e8a020; color: #a06000; font-weight: 600; }
+  .status-btn.active-learned { background: #e8f8f0; border-color: #2ea86e; color: #1a7a4a; font-weight: 600; }
+
+  .add-section { margin: 0 24px 16px; background: #fff; border-radius: 12px; border: 1px solid #e8e6e0; overflow: hidden; }
+  .add-header { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .add-header h2 { font-size: 14px; font-weight: 600; }
+  .add-header .toggle { font-size: 18px; color: #888; transition: transform 0.2s; }
+  .add-header .toggle.open { transform: rotate(45deg); }
+  .add-body { display: none; padding: 0 16px 16px; }
+  .add-body.open { display: block; }
+
+  .add-body label { font-size: 12px; color: #888; display: block; margin-bottom: 4px; margin-top: 12px; }
+  .add-body input, .add-body select, .add-body textarea { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; outline: none; font-family: inherit; background: #fafafa; }
+  .add-body input:focus, .add-body select:focus, .add-body textarea:focus { border-color: #4a90d9; background: #fff; }
+  .add-body textarea { resize: vertical; min-height: 60px; }
+  .add-btn { margin-top: 14px; width: 100%; padding: 9px; border-radius: 8px; border: none; background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
+  .add-btn:hover { background: #333; }
+
+  .ai-section { margin: 0 24px 16px; background: #fff; border-radius: 12px; border: 1px solid #e8e6e0; overflow: hidden; }
+  .ai-header { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .ai-header h2 { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .ai-badge { font-size: 10px; background: #4a90d9; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+  .ai-body { display: none; padding: 0 16px 16px; }
+  .ai-body.open { display: block; }
+  .ai-body textarea { width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 12px; outline: none; font-family: inherit; background: #fafafa; resize: vertical; min-height: 100px; margin-top: 8px; }
+  .ai-body textarea:focus { border-color: #4a90d9; background: #fff; }
+  .ai-btn { margin-top: 10px; width: 100%; padding: 9px; border-radius: 8px; border: none; background: #4a90d9; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
+  .ai-btn:hover { background: #357abd; }
+  .ai-btn:disabled { background: #aac8ee; cursor: not-allowed; }
+  .ai-status { font-size: 12px; color: #888; margin-top: 8px; min-height: 18px; }
+
+  .empty { text-align: center; padding: 60px 24px; color: #aaa; }
+  .empty p { font-size: 15px; margin-bottom: 6px; color: #888; }
+  .empty span { font-size: 13px; }
+
+  @media (max-width: 600px) {
+    .stats { gap: 10px; }
+    .cards { padding: 0 12px 24px; }
+    .toolbar { padding: 12px; }
+    .add-section, .ai-section { margin: 0 12px 12px; }
+    .search { width: 140px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🐕</div>
+    <h1>Bluey Vocab <span>英語フレーズ帳</span></h1>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num new" id="cnt-new">0</div><div class="stat-label">未学習</div></div>
+    <div class="stat"><div class="stat-num reviewing" id="cnt-reviewing">0</div><div class="stat-label">復習中</div></div>
+    <div class="stat"><div class="stat-num learned" id="cnt-learned">0</div><div class="stat-label">覚えた</div></div>
+  </div>
+</header>
+
+<div style="padding: 16px 24px 0;">
+
+<div class="ai-section">
+  <div class="ai-header" onclick="toggleAI()">
+    <h2>JSONで一括インポート <span class="ai-badge">NEW</span></h2>
+    <span class="toggle" id="ai-toggle">+</span>
+  </div>
+  <div class="ai-body" id="ai-body">
+    <div style="font-size:12px;color:#888;margin-top:4px;">ClaudeチャットでもらったJSONをここに貼り付けると、カードをまとめて追加できます。</div>
+    <textarea id="json-input" placeholder='[{"phrase":"...","meaning":"...","example":"...","cat":"日常","ep":"Pass the Parcel"}]' style="font-family:monospace;font-size:11px;"></textarea>
+    <button class="ai-btn" id="ai-btn" onclick="importJSON()">一括インポート</button>
+    <div class="ai-status" id="ai-status"></div>
+  </div>
+</div>
+
+<div class="add-section">
+  <div class="add-header" onclick="toggleAdd()">
+    <h2>手動でカードを追加</h2>
+    <span class="toggle" id="add-toggle">+</span>
+  </div>
+  <div class="add-body" id="add-body">
+    <label>フレーズ</label>
+    <input id="m-phrase" placeholder="例: You got it." />
+    <label>意味</label>
+    <input id="m-meaning" placeholder="例: 了解です・承りました" />
+    <label>例文</label>
+    <textarea id="m-example" placeholder="例: You got it. It will be there soon."></textarea>
+    <label>カテゴリ</label>
+    <select id="m-cat">
+      <option value="日常">日常会話</option>
+      <option value="リアクション">リアクション</option>
+      <option value="接客">接客・注文</option>
+    </select>
+    <label>エピソード</label>
+    <input id="m-ep" placeholder="例: Pizza Girls" />
+    <button class="add-btn" onclick="addManual()">追加する</button>
+  </div>
+</div>
+
+</div>
+
+<div class="toolbar">
+  <button class="filter-btn active" onclick="setFilter('all', this)">すべて</button>
+  <button class="filter-btn f-new" onclick="setFilter('new', this)">未学習</button>
+  <button class="filter-btn f-reviewing" onclick="setFilter('reviewing', this)">復習中</button>
+  <button class="filter-btn f-learned" onclick="setFilter('learned', this)">覚えた</button>
+  <input class="search ml-auto" id="search" placeholder="検索..." oninput="render()" />
+</div>
+
+<div class="cards" id="cards"></div>
+
+<script>
+const STORAGE_KEY = 'bluey_vocab_v1';
+let cards = [];
+let filter = 'all';
+
+function load() {
+  try { cards = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { cards = []; }
+  if (cards.length === 0) seedDefaults();
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+
+function seedDefaults() {
+  const defaults = [
+    { phrase: "You got it.", meaning: "了解です・承りました", example: "You got it. It will be there soon.", cat: "接客", ep: "Pizza Girls", status: "new" },
+    { phrase: "I'll be back in a jiffy.", meaning: "すぐ戻ります（jiffy = あっという間）", example: "Here you go. I'll be back in a jiffy.", cat: "接客", ep: "Pizza Girls", status: "new" },
+    { phrase: "Hang on.", meaning: "ちょっと待って", example: "Hey, hang on. What are these?", cat: "日常", ep: "Pizza Girls", status: "new" },
+    { phrase: "Nice one.", meaning: "いいね・やった（英豪英語の褒め言葉）", example: "Here you go. Oh, nice one.", cat: "日常", ep: "Pizza Girls", status: "new" },
+    { phrase: "Oh man.", meaning: "あーもう・やれやれ（がっかりしたとき）", example: "Oh man, I'm back, Pizza sister.", cat: "リアクション", ep: "Pizza Girls", status: "new" },
+    { phrase: "Not again.", meaning: "またか・またこれか", example: "Oh, not again.", cat: "リアクション", ep: "Pizza Girls", status: "new" },
+    { phrase: "Goodness me.", meaning: "まあ大変・おやまあ（驚きの感嘆詞）", example: "Goodness me, the customers have ordered 10 pizzas!", cat: "リアクション", ep: "Pizza Girls", status: "new" },
+    { phrase: "I guess ~", meaning: "まあ・一応・たぶん（確信がないとき・妥協）", example: "I guess we don't need to use it.", cat: "日常", ep: "Pizza Girls", status: "new" },
+    { phrase: "Good as new.", meaning: "新品同然・元通り（修理後によく使う）", example: "Fixed. There you go. Good as new.", cat: "日常", ep: "Pizza Girls", status: "new" },
+    { phrase: "There's a lot of stories in that ~", meaning: "〜には思い出がたくさん詰まっている", example: "There's just a lot of stories in that car.", cat: "日常", ep: "Pizza Girls", status: "new" },
+    { phrase: "Cuz", meaning: "because の口語短縮形", example: "What why? Cuz it's very expensive.", cat: "日常", ep: "Pizza Girls", status: "new" },
+    { phrase: "Here you go.", meaning: "はいどうぞ（物を渡すときの定番表現）", example: "Here you go. Oh, nice one.", cat: "接客", ep: "Pizza Girls", status: "new" },
+  ];
+  defaults.forEach(d => { d.id = Date.now() + Math.random(); cards.push(d); });
+  save();
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  let visible = cards.filter(c => {
+    if (filter !== 'all' && c.status !== filter) return false;
+    if (q && !c.phrase.toLowerCase().includes(q) && !c.meaning.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const el = document.getElementById('cards');
+  if (visible.length === 0) {
+    el.innerHTML = '<div class="empty"><p>カードがありません</p><span>文字起こしを貼るか、手動で追加してください</span></div>';
+  } else {
+    el.innerHTML = visible.map(c => cardHTML(c)).join('');
+  }
+
+  const counts = { new: 0, reviewing: 0, learned: 0 };
+  cards.forEach(c => counts[c.status]++);
+  document.getElementById('cnt-new').textContent = counts.new;
+  document.getElementById('cnt-reviewing').textContent = counts.reviewing;
+  document.getElementById('cnt-learned').textContent = counts.learned;
+}
+
+function cardHTML(c) {
+  const catClass = 'cat-' + c.cat;
+  const catLabel = c.cat === '日常' ? '日常会話' : c.cat === 'リアクション' ? 'リアクション' : '接客・注文';
+  return `<div class="card" id="card-${c.id}">
+    <div class="card-top">
+      <span class="cat-badge ${catClass}">${catLabel}</span>
+      <button class="delete-btn" onclick="deleteCard('${c.id}')" title="削除">×</button>
+    </div>
+    <div class="phrase">${esc(c.phrase)}</div>
+    <div class="meaning">${esc(c.meaning)}</div>
+    <div class="example">${esc(c.example)}</div>
+    <div class="ep-tag">📺 ${esc(c.ep || '')}</div>
+    <div class="status-row">
+      <button class="status-btn ${c.status==='new'?'active-new':''}" onclick="setStatus('${c.id}','new')">未学習</button>
+      <button class="status-btn ${c.status==='reviewing'?'active-reviewing':''}" onclick="setStatus('${c.id}','reviewing')">復習中</button>
+      <button class="status-btn ${c.status==='learned'?'active-learned':''}" onclick="setStatus('${c.id}','learned')">覚えた</button>
+    </div>
+  </div>`;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function setStatus(id, status) {
+  const c = cards.find(c => String(c.id) === String(id));
+  if (c) { c.status = status; save(); render(); }
+}
+
+function deleteCard(id) {
+  cards = cards.filter(c => String(c.id) !== String(id));
+  save(); render();
+}
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function toggleAI() {
+  const body = document.getElementById('ai-body');
+  const toggle = document.getElementById('ai-toggle');
+  body.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+
+function toggleAdd() {
+  const body = document.getElementById('add-body');
+  const toggle = document.getElementById('add-toggle');
+  body.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+
+function addManual() {
+  const phrase = document.getElementById('m-phrase').value.trim();
+  const meaning = document.getElementById('m-meaning').value.trim();
+  if (!phrase || !meaning) { alert('フレーズと意味は必須です'); return; }
+  cards.unshift({
+    id: Date.now() + Math.random(),
+    phrase, meaning,
+    example: document.getElementById('m-example').value.trim(),
+    cat: document.getElementById('m-cat').value,
+    ep: document.getElementById('m-ep').value.trim() || '手動追加',
+    status: 'new'
+  });
+  save(); render();
+  ['m-phrase','m-meaning','m-example','m-ep'].forEach(id => document.getElementById(id).value = '');
+}
+
+function importJSON() {
+  const input = document.getElementById('json-input').value.trim();
+  const status = document.getElementById('ai-status');
+  if (!input) { alert('JSONを貼り付けてください'); return; }
+  try {
+    const clean = input.replace(/```json|```/g, '').trim();
+    const items = JSON.parse(clean);
+    if (!Array.isArray(items)) throw new Error('配列ではありません');
+    let added = 0;
+    items.forEach(item => {
+      if (!item.phrase || !item.meaning) return;
+      const dup = cards.find(c => c.phrase.toLowerCase() === item.phrase.toLowerCase());
+      if (dup) return;
+      cards.unshift({
+        id: Date.now() + Math.random(),
+        phrase: item.phrase,
+        meaning: item.meaning,
+        example: item.example || '',
+        cat: ['日常','リアクション','接客'].includes(item.cat) ? item.cat : '日常',
+        ep: item.ep || '不明',
+        status: 'new'
+      });
+      added++;
+    });
+    save(); render();
+    status.textContent = added + '枚のカードを追加しました！';
+    document.getElementById('json-input').value = '';
+    setTimeout(() => { status.textContent = ''; }, 4000);
+  } catch(e) {
+    status.textContent = 'JSONの形式が正しくありません。もう一度確認してください。';
+  }
+}
+
+async function runAI_unused() {
+  const transcript = document.getElementById('transcript-input').value.trim();
+  const ep = document.getElementById('ep-name-ai').value.trim() || '不明なエピソード';
+  if (!transcript) { alert('文字起こしを貼り付けてください'); return; }
+
+  const btn = document.getElementById('ai-btn');
+  const status = document.getElementById('ai-status');
+  btn.disabled = true;
+  status.textContent = 'AIが分析中です...';
+
+  const existingPhrases = cards.map(c => c.phrase).join(', ');
+
+  const prompt = `以下はBlueyというオーストラリアのアニメの文字起こしです。
+エピソード名: ${ep}
+
+文字起こし:
+${transcript}
+
+この文字起こしから、日本人英語学習者にとって役立つ日常会話表現・口語フレーズをピックアップしてください。
+
+条件:
+- すでにあるフレーズは除く: ${existingPhrases || 'なし'}
+- 1語の単語ではなく、フレーズや言い回しを選ぶ
+- 日本人が知らなそうなもの・ドラマや会話でよく出るものを優先
+- 5〜10個程度
+
+以下のJSON形式のみで返してください（他のテキストは不要）:
+[
+  {
+    "phrase": "フレーズ（英語）",
+    "meaning": "意味（日本語）",
+    "example": "文字起こしからの例文または自然な例文",
+    "cat": "日常 または リアクション または 接客"
+  }
+]`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const items = JSON.parse(clean);
+
+    let added = 0;
+    items.forEach(item => {
+      if (!item.phrase || !item.meaning) return;
+      const dup = cards.find(c => c.phrase.toLowerCase() === item.phrase.toLowerCase());
+      if (dup) return;
+      cards.unshift({
+        id: Date.now() + Math.random(),
+        phrase: item.phrase,
+        meaning: item.meaning,
+        example: item.example || '',
+        cat: ['日常','リアクション','接客'].includes(item.cat) ? item.cat : '日常',
+        ep: ep,
+        status: 'new'
+      });
+      added++;
+    });
+
+    save(); render();
+    status.textContent = `${added}枚のカードを追加しました！`;
+    document.getElementById('transcript-input').value = '';
+    document.getElementById('ep-name-ai').value = '';
+    setTimeout(() => { status.textContent = ''; }, 4000);
+  } catch(e) {
+    status.textContent = 'エラーが発生しました。もう一度試してください。';
+    console.error(e);
+  }
+  btn.disabled = false;
+}
+
+load();
+render();
+</script>
+</body>
+</html>
